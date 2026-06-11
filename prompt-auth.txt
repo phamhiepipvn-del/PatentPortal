@@ -1,0 +1,8 @@
+Build a user auth and admin-approval system using Firebase and Resend in [Điền công nghệ, ví dụ: Next.js / Flutter].
+
+Requirements:
+1. Auth & Guard: Users sign up via Firebase Auth. Automatically create a Firestore user document with `status: "pending"`. If status is pending, block app access and show "Awaiting Approval".
+2. Admin Logic: Create a function/UI for Admin to change a user's status to "approved" in Firestore.
+3. Resend Email: Create a Firebase Cloud Function triggered when a user is approved, which calls the Resend API to send an "Account Activated" email to the user.
+
+Provide clean, modular code and brief setup steps.

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Patent Portal{% endblock %}
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900 dark:text-gray-100">Welcome, {{ user.display_name }}</h1>
+    <p class="text-gray-500 dark:text-gray-400 mt-1">Patent Family Portal Dashboard</p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-5">
+        <p class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{{ total_conversions }}</p>
+        <p class="text-sm text-gray-500 dark:text-gray-400">Total Conversions</p>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-5">
+        <p class="text-2xl font-bold text-green-600 dark:text-green-400">{{ last_record_count }}</p>
+        <p class="text-sm text-gray-500 dark:text-gray-400">Last Records</p>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-5">
+        <p class="text-2xl font-bold text-amber-600 dark:text-amber-400">{{ unread_count }}</p>
+        <p class="text-sm text-gray-500 dark:text-gray-400">Unread Notifications</p>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-5">
+        <p class="text-2xl font-bold text-amber-400 dark:text-amber-300">{{ favorite_count }}</p>
+        <p class="text-sm text-gray-500 dark:text-gray-400">Starred Conversions</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <a href="{% url 'patent_mapping:upload' %}" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 hover:shadow-md transition">
+        <div class="text-indigo-600 dark:text-indigo-400 mb-3">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+            </svg>
+        </div>
+        <h2 class="text-lg font-semibold dark:text-gray-100">Upload &amp; Convert</h2>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Upload Excel files and convert to JSON</p>
+    </a>
+    <a href="{% url 'patent_mapping:history' %}" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 hover:shadow-md transition">
+        <div class="text-green-600 dark:text-green-400 mb-3">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+            </svg>
+        </div>
+        <h2 class="text-lg font-semibold dark:text-gray-100">History</h2>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">View past conversions</p>
+    </a>
+    <a href="{% url 'patent_mapping:epo_search' %}" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 hover:shadow-md transition">
+        <div class="text-blue-600 dark:text-blue-400 mb-3">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+        </div>
+        <h2 class="text-lg font-semibold dark:text-gray-100">EPO Search</h2>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Search patent publications</p>
+    </a>
+</div>
+
+{% if chart_data_json != "[]" %}
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 mb-8">
+    <h2 class="text-lg font-semibold mb-4 dark:text-gray-100">Conversions (Last 30 Days)</h2>
+    <canvas id="chart" height="80"></canvas>
+</div>
+{% else %}
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 mb-8 text-center text-gray-500 dark:text-gray-400">
+    <p>No conversions in the last 30 days.</p>
+</div>
+{% endif %}
+
+{% if recent %}
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6">
+    <h2 class="text-lg font-semibold mb-4 dark:text-gray-100">Recent Conversions</h2>
+    <div class="divide-y divide-gray-100 dark:divide-gray-700">
+        {% for c in recent %}
+        <div class="flex justify-between items-center py-3">
+            <div>
+                <p class="font-medium text-gray-900 dark:text-gray-100">{{ c.file_name }}</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400">{{ c.record_count }} records — {{ c.created_at|date:"M d, Y H:i" }}</p>
+            </div>
+            <div class="space-x-3 text-sm">
+                <a href="{% url 'patent_mapping:preview' c.id %}" class="text-indigo-600 dark:text-indigo-400 hover:underline">Preview</a>
+                <a href="{% url 'patent_mapping:download' c.id %}" download class="text-green-600 dark:text-green-400 hover:underline">Download</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if chart_data_json != "[]" %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+new Chart(document.getElementById('chart'), {
+    type: 'bar',
+    data: {
+        labels: {{ chart_labels_json|safe }},
+        datasets: [{
+            label: 'Conversions',
+            data: {{ chart_data_json|safe }},
+            backgroundColor: 'rgba(99, 102, 241, 0.5)',
+            borderColor: 'rgb(99, 102, 241)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1 } }
+        }
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

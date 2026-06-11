@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Conversion Complete{% endblock %}
+{% block content %}
+<div class="max-w-lg mx-auto mt-12 text-center">
+    <div class="bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-700 rounded-xl p-8">
+        <svg class="w-16 h-16 text-green-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <h1 class="text-2xl font-bold text-green-800 dark:text-green-200 mb-2">Conversion Complete!</h1>
+        <p class="text-green-700 dark:text-green-300 mb-1">
+            <strong>{{ conversion.file_name }}</strong> — sheet #{{ conversion.sheet_index }}
+        </p>
+        <p class="text-green-600 dark:text-green-400 text-lg font-semibold mb-6">
+            {{ conversion.record_count }} records converted
+        </p>
+        <div class="flex justify-center gap-4">
+            <a href="{{ download_url }}" download
+               class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 font-medium">
+                Download JSON
+            </a>
+            <a href="{% url 'patent_mapping:upload' %}"
+               class="bg-white dark:bg-gray-800 text-green-700 dark:text-green-400 border-2 border-green-600 dark:border-green-500 px-6 py-2 rounded-lg hover:bg-green-50 dark:hover:bg-gray-700 font-medium">
+                Upload Another
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

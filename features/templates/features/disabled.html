@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Feature Disabled{% endblock %}
+{% block content %}
+<div class="max-w-lg mx-auto mt-24 text-center">
+    <div class="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-8">
+        <h1 class="text-2xl font-bold text-gray-700 dark:text-gray-200 mb-4">Feature Not Available</h1>
+        {% if feature %}
+        <p class="text-gray-500 dark:text-gray-400 mb-4">The feature <strong>{{ feature.name }}</strong> is currently disabled.</p>
+        {% else %}
+        <p class="text-gray-500 dark:text-gray-400 mb-4">This feature is not available.</p>
+        {% endif %}
+        <a href="{% url 'dashboard:home' %}" class="text-indigo-600 dark:text-indigo-400 hover:underline">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

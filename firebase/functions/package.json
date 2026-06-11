@@ -1,0 +1,12 @@
+{
+  "name": "patentportal-functions",
+  "description": "Firebase Cloud Functions for PatentPortal",
+  "scripts": {
+    "deploy": "firebase deploy --only functions"
+  },
+  "dependencies": {
+    "firebase-functions": "^4.9.0",
+    "firebase-admin": "^11.11.0",
+    "resend": "^3.0.0"
+  }
+}
