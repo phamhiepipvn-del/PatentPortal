@@ -105,7 +105,14 @@ def upload_view(request):
 
 @login_required
 def done_view(request, conversion_id):
-    conversion = conversions.get(conversion_id, owner_field="uid", owner_uid=request.user.uid)
+    try:
+        conversion = conversions.get(conversion_id, owner_field="uid", owner_uid=request.user.uid)
+        if conversion.get("status") != "COMPLETED":
+            messages.warning(request, "This conversion has not completed yet.")
+            return redirect("patent_mapping:upload")
+    except Exception:
+        messages.error(request, "Conversion not found.")
+        return redirect("patent_mapping:upload")
     return render(request, "patent_mapping/done.html", {
         "conversion": conversion,
         "download_url": reverse("patent_mapping:download", args=[conversion["id"]]),
@@ -304,5 +311,8 @@ def delete_saved_search(request, search_id):
 
 @login_required
 def conversion_status(request, conversion_id):
-    conversion = conversions.get(conversion_id, owner_field="uid", owner_uid=request.user.uid)
-    return JsonResponse({"status": conversion["status"]})
+    try:
+        conversion = conversions.get(conversion_id, owner_field="uid", owner_uid=request.user.uid)
+        return JsonResponse({"status": conversion["status"]})
+    except Exception:
+        return JsonResponse({"status": "UNKNOWN"})

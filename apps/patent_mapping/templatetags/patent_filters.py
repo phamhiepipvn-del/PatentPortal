@@ -9,7 +9,7 @@ def get_item(dictionary, key):
 
 
 @register.filter
-def diff_at(row_idx, diff_list):
+def diff_at(diff_list, row_idx):
     try:
         return diff_list[row_idx]
     except (IndexError, TypeError):
