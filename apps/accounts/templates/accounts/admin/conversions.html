@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}All Conversions — Patent Portal{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-6 dark:text-gray-100">All Conversions</h1>
+
+<form method="get" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 mb-6 flex flex-wrap gap-3 items-end">
+    <div>
+        <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">User</label>
+        <select name="uid" class="border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm dark:bg-gray-700 dark:text-gray-200">
+            <option value="">All Users</option>
+            {% for u in users %}
+            <option value="{{ u.uid }}" {% if uid_filter == u.uid %}selected{% endif %}>{{ u.email }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Status</label>
+        <select name="status" class="border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm dark:bg-gray-700 dark:text-gray-200">
+            <option value="">All</option>
+            <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+            <option value="processing" {% if status_filter == 'processing' %}selected{% endif %}>Processing</option>
+            <option value="failed" {% if status_filter == 'failed' %}selected{% endif %}>Failed</option>
+        </select>
+    </div>
+    <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-sm font-medium">Filter</button>
+    {% if uid_filter or status_filter %}
+    <a href="{% url 'accounts:admin_conversions' %}" class="px-4 py-2 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 rounded-lg text-sm hover:bg-gray-300 dark:hover:bg-gray-500">Clear</a>
+    {% endif %}
+</form>
+
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-x-auto">
+    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+        <thead class="bg-gray-50 dark:bg-gray-700/50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">File</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">User</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Records</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Status</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Created</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+            {% for c in conversions %}
+            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                <td class="px-6 py-4 text-sm font-medium text-gray-900 dark:text-gray-100">{{ c.file_name }}</td>
+                <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">{{ c.uid }}</td>
+                <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">{{ c.record_count }}</td>
+                <td class="px-6 py-4">
+                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
+                        {% if c.status == 'completed' %}bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200
+                        {% elif c.status == 'failed' %}bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200
+                        {% else %}bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200{% endif %}">
+                        {{ c.status }}
+                    </span>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">{% if c.created_at %}<span class="utc-date" data-utc="{{ c.created_at|date:'c' }}">{{ c.created_at|date:"M d, Y H:i" }}</span>{% else %}—{% endif %}</td>
+                <td class="px-6 py-4 text-sm">
+                    <form method="post" action="{% url 'accounts:admin_conversion_delete' c.id %}" class="inline" onsubmit="return confirm('Delete this conversion?')">
+                        {% csrf_token %}
+                        <button type="submit" class="text-red-600 dark:text-red-400 hover:underline">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="px-6 py-8 text-center text-sm text-gray-500 dark:text-gray-400">No conversions found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="mt-4 flex justify-between items-center">
+    <div>
+        {% if cursor %}
+        <a href="?{% if uid_filter %}uid={{ uid_filter }}&{% endif %}{% if status_filter %}status={{ status_filter }}{% endif %}" class="px-4 py-2 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 rounded-lg text-sm hover:bg-gray-300 dark:hover:bg-gray-500">&larr; Previous</a>
+        {% endif %}
+    </div>
+    <div>
+        {% if next_cursor %}
+        <a href="?cursor={{ next_cursor }}{% if uid_filter %}&uid={{ uid_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700">Next &rarr;</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -2,6 +2,7 @@
 .gitignore
 .env
 .env.local
+.env.*
 __pycache__
 *.pyc
 *.pyo
@@ -12,3 +13,8 @@ db.sqlite3
 .idea
 .DS_Store
 Thumbs.db
+media
+infra
+scripts
+.opencode
+*.md

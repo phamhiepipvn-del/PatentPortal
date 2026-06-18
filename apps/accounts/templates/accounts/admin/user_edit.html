@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Edit User — Patent Portal{% endblock %}
+{% block content %}
+<div class="max-w-lg mx-auto">
+    <h1 class="text-2xl font-bold mb-6 dark:text-gray-100">Edit User</h1>
+    <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">{{ user.email }}</p>
+
+    <form method="post" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 space-y-4">
+        {% csrf_token %}
+        <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Display Name</label>
+            <input type="text" name="display_name" value="{{ user.display_name|default:'' }}" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 dark:bg-gray-700 dark:text-gray-200">
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
+            <input type="email" name="email" value="{{ user.email|default:'' }}" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 dark:bg-gray-700 dark:text-gray-200">
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Role</label>
+            <select name="role" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 dark:bg-gray-700 dark:text-gray-200">
+                <option value="user" {% if user.role == 'user' %}selected{% endif %}>User</option>
+                <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>Admin</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Status</label>
+            <select name="status" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 dark:bg-gray-700 dark:text-gray-200">
+                <option value="pending" {% if user.status == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="approved" {% if user.status == 'approved' %}selected{% endif %}>Approved</option>
+                <option value="rejected" {% if user.status == 'rejected' %}selected{% endif %}>Rejected</option>
+            </select>
+        </div>
+        <div class="flex items-center space-x-3 pt-2">
+            <button type="submit" class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium">Save</button>
+            <a href="{% url 'accounts:admin_users' %}" class="px-6 py-2 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-500">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

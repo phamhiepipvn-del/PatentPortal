@@ -1,8 +1,7 @@
-from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 
 
 def handler404(request, exception):
@@ -18,12 +17,12 @@ def handler500(request):
 
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
-    path("accounts/", include("accounts.urls")),
-    path("patent-mapping/", include("patent_mapping.urls")),
-    path("notifications/", include("notifications.urls")),
-    path("features/", include("features.urls")),
-    path("", include("dashboard.urls")),
+    path("accounts/", include("apps.accounts.urls")),
+    path("patent-mapping/", include("apps.patent_mapping.urls")),
+    path("notifications/", include("apps.notifications.urls")),
+    path("features/", include("apps.features.urls")),
+    path("admin/", lambda req: redirect("accounts:admin_dashboard")),
+    path("", include("apps.dashboard.urls")),
 ]
 
 if settings.DEBUG:

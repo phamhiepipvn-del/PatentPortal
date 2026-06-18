@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Pending Approval{% endblock %}
+{% block content %}
+<div class="max-w-lg mx-auto mt-24 text-center">
+    <div class="bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-700 rounded-xl p-8">
+        <h1 class="text-2xl font-bold text-yellow-800 dark:text-yellow-200 mb-4">Account Pending Approval</h1>
+        <p class="text-yellow-700 dark:text-yellow-300 mb-4">
+            Your account has been created and is waiting for an administrator to approve it.
+            You will receive an email once your access has been granted.
+        </p>
+        <div class="animate-pulse flex justify-center mb-4">
+            <svg class="w-12 h-12 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+        </div>
+        <div class="flex justify-center space-x-4">
+            <a href="{% url 'accounts:login' %}" class="text-sm text-indigo-600 dark:text-indigo-400 hover:underline">Back to Log In</a>
+            <a href="{% url 'accounts:logout' %}" class="text-sm text-gray-500 dark:text-gray-400 hover:underline">Log out</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

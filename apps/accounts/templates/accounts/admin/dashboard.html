@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — Patent Portal{% endblock %}
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900 dark:text-gray-100">Admin Dashboard</h1>
+    <p class="text-gray-500 dark:text-gray-400 mt-1">Overview and management</p>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-5">
+        <p class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{{ user_stats.total }}</p>
+        <p class="text-sm text-gray-500 dark:text-gray-400">Total Users</p>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-5">
+        <p class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{{ user_stats.pending }}</p>
+        <p class="text-sm text-gray-500 dark:text-gray-400">Pending Approval</p>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-5">
+        <p class="text-2xl font-bold text-green-600 dark:text-green-400">{{ user_stats.approved }}</p>
+        <p class="text-sm text-gray-500 dark:text-gray-400">Approved</p>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-5">
+        <p class="text-2xl font-bold text-red-600 dark:text-red-400">{{ user_stats.rejected }}</p>
+        <p class="text-sm text-gray-500 dark:text-gray-400">Rejected</p>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-5">
+        <p class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{{ total_conversions }}</p>
+        <p class="text-sm text-gray-500 dark:text-gray-400">Total Conversions</p>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-5">
+        <p class="text-2xl font-bold text-blue-600 dark:text-blue-400">{{ recent_conversions }}</p>
+        <p class="text-sm text-gray-500 dark:text-gray-400">Conversions (30d)</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+    <a href="{% url 'accounts:admin_users' %}" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-5 hover:shadow-md transition">
+        <h2 class="text-lg font-semibold dark:text-gray-100">Users</h2>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Manage user accounts, roles, and status</p>
+    </a>
+    <a href="{% url 'accounts:admin_conversions' %}" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-5 hover:shadow-md transition">
+        <h2 class="text-lg font-semibold dark:text-gray-100">Conversions</h2>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Browse all file conversions</p>
+    </a>
+    <a href="{% url 'accounts:admin_send_notification' %}" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-5 hover:shadow-md transition">
+        <h2 class="text-lg font-semibold dark:text-gray-100">Notifications</h2>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Send notifications to users</p>
+    </a>
+</div>
+
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6">
+    <h2 class="text-lg font-semibold mb-4 dark:text-gray-100">Recent Activity</h2>
+    {% if recent_activity %}
+    <div class="divide-y divide-gray-100 dark:divide-gray-700">
+        {% for log in recent_activity %}
+        <div class="flex justify-between items-center py-3">
+            <div>
+                <span class="px-2 py-0.5 rounded text-xs font-medium
+                    {% if log.action == 'APPROVE_USER' or log.action == 'APPROVE' %}bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-200
+                    {% elif log.action == 'REJECT_USER' or log.action == 'DELETE_USER' or log.action == 'DELETE' %}bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-200
+                    {% elif log.action == 'LOGIN' %}bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200
+                    {% elif log.action == 'ADMIN_EDIT_USER' or log.action == 'ADMIN_NOTIFY' %}bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-200
+                    {% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300{% endif %}">
+                    {{ log.action }}
+                </span>
+                <span class="text-sm text-gray-500 dark:text-gray-400 ml-2">{{ log.email }}</span>
+            </div>
+            <span class="text-xs text-gray-400 dark:text-gray-500 utc-date" data-utc="{{ log.created_at|date:'c' }}">{{ log.created_at|date:"M d, Y H:i" }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-sm text-gray-500 dark:text-gray-400">No recent activity.</p>
+    {% endif %}
+</div>
+{% endblock %}

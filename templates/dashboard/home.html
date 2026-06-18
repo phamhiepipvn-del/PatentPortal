@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Dashboard — Patent Portal{% endblock %}
 {% block content %}
 <div class="mb-8">
@@ -58,7 +59,12 @@
 {% if chart_data_json != "[]" %}
 <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 mb-8">
     <h2 class="text-lg font-semibold mb-4 dark:text-gray-100">Conversions (Last 30 Days)</h2>
-    <canvas id="chart" height="80"></canvas>
+    <canvas
+        id="chart"
+        height="80"
+        data-chart-labels='{{ chart_labels_json|safe }}'
+        data-chart-data='{{ chart_data_json|safe }}'
+    ></canvas>
 </div>
 {% else %}
 <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 mb-8 text-center text-gray-500 dark:text-gray-400">
@@ -74,7 +80,7 @@
         <div class="flex justify-between items-center py-3">
             <div>
                 <p class="font-medium text-gray-900 dark:text-gray-100">{{ c.file_name }}</p>
-                <p class="text-sm text-gray-500 dark:text-gray-400">{{ c.record_count }} records — {{ c.created_at|date:"M d, Y H:i" }}</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400">{{ c.record_count }} records — <span class="utc-date" data-utc="{{ c.created_at|date:'c' }}">{{ c.created_at|date:"M d, Y H:i" }}</span></p>
             </div>
             <div class="space-x-3 text-sm">
                 <a href="{% url 'patent_mapping:preview' c.id %}" class="text-indigo-600 dark:text-indigo-400 hover:underline">Preview</a>
@@ -87,28 +93,45 @@
 {% endif %}
 
 {% if chart_data_json != "[]" %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <script>
-new Chart(document.getElementById('chart'), {
-    type: 'bar',
-    data: {
-        labels: {{ chart_labels_json|safe }},
-        datasets: [{
-            label: 'Conversions',
-            data: {{ chart_data_json|safe }},
-            backgroundColor: 'rgba(99, 102, 241, 0.5)',
-            borderColor: 'rgb(99, 102, 241)',
-            borderWidth: 1
-        }]
-    },
-    options: {
-        responsive: true,
-        plugins: { legend: { display: false } },
-        scales: {
-            y: { beginAtZero: true, ticks: { stepSize: 1 } }
-        }
-    }
-});
+function initChart() {
+    var canvas = document.getElementById('chart');
+    if (!canvas) return;
+
+    var labels, data;
+    try { labels = JSON.parse(canvas.dataset.chartLabels); } catch(e) { labels = []; }
+    try { data = JSON.parse(canvas.dataset.chartData); } catch(e) { data = []; }
+    if (!labels.length || !data.length) return;
+
+    var script = document.createElement('script');
+    script.src = '{% static "js/chart.umd.min.js" %}';
+    script.onload = function () {
+        try {
+            new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Conversions',
+                        data: data,
+                        backgroundColor: 'rgba(99, 102, 241, 0.5)',
+                        borderColor: 'rgb(99, 102, 241)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                    }
+                }
+            });
+        } catch(e) { console.error('Chart init error:', e); }
+    };
+    document.head.appendChild(script);
+}
+document.addEventListener('DOMContentLoaded', initChart);
 </script>
 {% endif %}
 {% endblock %}

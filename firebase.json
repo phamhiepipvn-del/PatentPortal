@@ -1,0 +1,6 @@
+{
+  "functions": {
+    "source": "infra/functions",
+    "runtime": "nodejs18"
+  }
+}

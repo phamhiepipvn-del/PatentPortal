@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Send Notification — Patent Portal{% endblock %}
+{% block content %}
+<div class="max-w-lg mx-auto">
+    <h1 class="text-2xl font-bold mb-6 dark:text-gray-100">Send Notification</h1>
+
+    <form method="post" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 space-y-4">
+        {% csrf_token %}
+        <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">User</label>
+            <select name="user_uid" required class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 dark:bg-gray-700 dark:text-gray-200">
+                <option value="">— Select User —</option>
+                {% for u in users %}
+                <option value="{{ u.uid }}">{{ u.display_name|default:u.email }} ({{ u.email }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Title</label>
+            <input type="text" name="title" required maxlength="200" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 dark:bg-gray-700 dark:text-gray-200">
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Message</label>
+            <textarea name="message" rows="4" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 dark:bg-gray-700 dark:text-gray-200"></textarea>
+        </div>
+        <div class="flex items-center">
+            <input type="checkbox" name="send_email" id="send_email" class="h-4 w-4 text-indigo-600 border-gray-300 rounded dark:border-gray-600">
+            <label for="send_email" class="ml-2 text-sm text-gray-700 dark:text-gray-300">Also send as email</label>
+        </div>
+        <button type="submit" class="w-full px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium">Send Notification</button>
+    </form>
+</div>
+{% endblock %}

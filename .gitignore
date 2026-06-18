@@ -4,15 +4,13 @@ __pycache__/
 *.egg-info/
 dist/
 *.egg
+
+# Node
+node_modules/
+
+# Venv
 .venv/
 venv/
-
-# Django
-*.db
-*.sqlite3
-db.sqlite3
-media/uploads/
-staticfiles/
 
 # Environment
 .env
@@ -20,6 +18,10 @@ staticfiles/
 
 # Firebase
 firebase-service-account.json
+
+# Firebase Functions (compiled output)
+infra/functions/lib/
+infra/functions/node_modules/
 
 # IDE
 .vscode/
@@ -33,3 +35,6 @@ Thumbs.db
 
 # Docker
 .docker/
+
+# Media
+media/uploads/

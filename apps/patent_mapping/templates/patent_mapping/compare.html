@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load patent_filters %}
+{% block title %}Compare Conversions{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-6 dark:text-gray-100">Compare Conversions</h1>
+
+{% if conv_a and conv_b %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div>
+        <h2 class="text-lg font-semibold mb-2 text-indigo-600 dark:text-indigo-400">{{ conv_a.file_name }}</h2>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">{{ conv_a.record_count }} records — <span class="utc-date" data-utc="{{ conv_a.created_at|date:'c' }}">{{ conv_a.created_at|date:"M d, Y" }}</span></p>
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-xs">
+                <thead class="bg-gray-50 dark:bg-gray-700/50">
+                    <tr>
+                        {% for header in headers %}
+                        <th class="px-3 py-2 text-left font-medium text-gray-500 dark:text-gray-400 uppercase">{{ header|slice:":12" }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                    {% for record in conv_a.output_json|slice:":50" %}
+                    {% with diff_row=diffs_a|diff_at:forloop.counter0 %}
+                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                        {% for header in headers %}
+                        <td class="px-3 py-2 text-gray-700 dark:text-gray-300 {% if header in diff_row %}bg-red-100 dark:bg-red-900/30{% endif %}">{{ record|get_item:header|default:""|slice:":30" }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endwith %}
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% if conv_a.output_json|length > 50 %}
+            <p class="p-2 text-center text-xs text-gray-500 dark:text-gray-400">Showing 50 of {{ conv_a.output_json|length }} records</p>
+            {% endif %}
+        </div>
+    </div>
+    <div>
+        <h2 class="text-lg font-semibold mb-2 text-green-600 dark:text-green-400">{{ conv_b.file_name }}</h2>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">{{ conv_b.record_count }} records — <span class="utc-date" data-utc="{{ conv_b.created_at|date:'c' }}">{{ conv_b.created_at|date:"M d, Y" }}</span></p>
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-xs">
+                <thead class="bg-gray-50 dark:bg-gray-700/50">
+                    <tr>
+                        {% for header in headers %}
+                        <th class="px-3 py-2 text-left font-medium text-gray-500 dark:text-gray-400 uppercase">{{ header|slice:":12" }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                    {% for record in conv_b.output_json|slice:":50" %}
+                    {% with diff_row=diffs_b|diff_at:forloop.counter0 %}
+                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                        {% for header in headers %}
+                        <td class="px-3 py-2 text-gray-700 dark:text-gray-300 {% if header in diff_row %}bg-red-100 dark:bg-red-900/30{% endif %}">{{ record|get_item:header|default:""|slice:":30" }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endwith %}
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% if conv_b.output_json|length > 50 %}
+            <p class="p-2 text-center text-xs text-gray-500 dark:text-gray-400">Showing 50 of {{ conv_b.output_json|length }} records</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-8 text-center text-gray-500 dark:text-gray-400">
+    <p>Select two conversions from <a href="{% url 'patent_mapping:history' %}" class="text-indigo-600 dark:text-indigo-400 hover:underline">history</a> to compare.</p>
+</div>
+{% endif %}
+{% endblock %}

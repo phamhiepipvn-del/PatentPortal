@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 from decouple import config, Csv
 
@@ -9,19 +8,17 @@ DEBUG = config("DJANGO_DEBUG", default=True, cast=bool)
 ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="localhost,127.0.0.1", cast=Csv())
 
 INSTALLED_APPS = [
-    "django.contrib.admin",
-    "django.contrib.auth",
     "django.contrib.contenttypes",
+    "django.contrib.auth",
+    "django.contrib.staticfiles",
     "django.contrib.sessions",
     "django.contrib.messages",
-    "django.contrib.staticfiles",
     "django_htmx",
-    "django_q",
-    "accounts",
-    "patent_mapping",
-    "notifications",
-    "features",
-    "dashboard",
+    "apps.accounts",
+    "apps.patent_mapping",
+    "apps.notifications",
+    "apps.features",
+    "apps.dashboard",
 ]
 
 MIDDLEWARE = [
@@ -30,8 +27,7 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
-    "django.contrib.auth.middleware.AuthenticationMiddleware",
-    "accounts.middleware.FirebaseAuthMiddleware",
+    "apps.accounts.middleware.FirebaseAuthMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django_htmx.middleware.HtmxMiddleware",
@@ -48,11 +44,11 @@ TEMPLATES = [
             "context_processors": [
                 "django.template.context_processors.debug",
                 "django.template.context_processors.request",
-                "django.contrib.auth.context_processors.auth",
-                "accounts.context_processors.firebase_user",
+                "django.template.context_processors.csrf",
+                "apps.accounts.context_processors.firebase_user",
                 "django.contrib.messages.context_processors.messages",
-                "notifications.context_processors.unread_notifications",
-                "features.context_processors.active_features",
+                "apps.notifications.context_processors.unread_notifications",
+                "apps.features.context_processors.active_features",
             ],
         },
     },
@@ -60,50 +56,47 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
-}
-
-# Staff users still use Django auth (default auth.User) for admin access only.
-# Regular users authenticate via Firebase tokens.
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "dashboard:home"
 LOGOUT_REDIRECT_URL = "accounts:login"
 
-AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
-]
+SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
+MESSAGE_STORAGE = "django.contrib.messages.storage.cookie.CookieStorage"
 
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
 
+REDIS_URL = config("REDIS_URL", default="")
+if REDIS_URL:
+    CACHES = {
+        "default": {
+            "BACKEND": "django_redis.cache.RedisCache",
+            "LOCATION": REDIS_URL,
+            "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
+        }
+    }
+else:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "patentportal",
+        }
+    }
+
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+WHITENOISE_MAX_AGE = 86400
+WHITENOISE_USE_FINDERS = True
 
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-
-Q_CLUSTER = {
-    "name": "PatentPortal",
-    "workers": 2,
-    "timeout": 60,
-    "retry": 120,
-    "queue_limit": 10,
-    "bulk": 1,
-    "orm": "default",
-}
-
 BASE_URL = config("BASE_URL", default="http://localhost:8000")
-
+FIREBASE_CLOUD_FUNCTION_URL = config("FIREBASE_CLOUD_FUNCTION_URL", default="")
 RESEND_API_KEY = config("RESEND_API_KEY", default="")
 RESEND_FROM_EMAIL = config("RESEND_FROM_EMAIL", default="noreply@patentportal.com")
 

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}User Approval — Patent Portal{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-6 dark:text-gray-100">User Management</h1>
+
+<form method="get" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 mb-6 flex flex-wrap gap-3 items-end">
+    <div>
+        <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Status</label>
+        <select name="status" class="border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm dark:bg-gray-700 dark:text-gray-200">
+            <option value="">All</option>
+            <option value="pending" {% if filter_status == 'pending' %}selected{% endif %}>Pending</option>
+            <option value="approved" {% if filter_status == 'approved' %}selected{% endif %}>Approved</option>
+            <option value="rejected" {% if filter_status == 'rejected' %}selected{% endif %}>Rejected</option>
+        </select>
+    </div>
+    <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-sm font-medium">Filter</button>
+    {% if filter_status %}
+    <a href="{% url 'accounts:approval_dashboard' %}" class="px-4 py-2 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 rounded-lg text-sm hover:bg-gray-300 dark:hover:bg-gray-500">Clear</a>
+    {% endif %}
+</form>
+
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-x-auto">
+    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+        <thead class="bg-gray-50 dark:bg-gray-700/50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Name</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Email</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Status</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Signed Up</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+            {% for u in users %}
+            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                <td class="px-6 py-4 text-sm text-gray-900 dark:text-gray-100">{{ u.display_name|default:"—" }}</td>
+                <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">{{ u.email }}</td>
+                <td class="px-6 py-4">
+                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
+                        {% if u.status == 'approved' %}bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200
+                        {% elif u.status == 'rejected' %}bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200
+                        {% else %}bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200{% endif %}">
+                        {{ u.status }}
+                    </span>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">{% if u.created_at %}<span class="utc-date" data-utc="{{ u.created_at|date:'c' }}">{{ u.created_at|date:"M d, Y H:i" }}</span>{% else %}—{% endif %}</td>
+                <td class="px-6 py-4 text-sm space-x-2">
+                    {% if u.status == 'pending' %}
+                    <form method="post" action="{% url 'accounts:approve_user' u.uid %}" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" class="px-3 py-1 bg-green-600 text-white rounded-lg hover:bg-green-700 text-xs font-medium">Approve</button>
+                    </form>
+                    <form method="post" action="{% url 'accounts:reject_user' u.uid %}" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" class="px-3 py-1 bg-red-600 text-white rounded-lg hover:bg-red-700 text-xs font-medium">Reject</button>
+                    </form>
+                    {% endif %}
+                    {% if u.status == 'rejected' %}
+                    <form method="post" action="{% url 'accounts:approve_user' u.uid %}" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" class="px-3 py-1 bg-green-600 text-white rounded-lg hover:bg-green-700 text-xs font-medium">Approve</button>
+                    </form>
+                    {% endif %}
+                    <form method="post" action="{% url 'accounts:delete_user' u.uid %}" class="inline" onsubmit="return confirm('Delete {{ u.email }} permanently? This cannot be undone.')">
+                        {% csrf_token %}
+                        <button type="submit" class="px-3 py-1 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-xs font-medium">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="px-6 py-8 text-center text-sm text-gray-500 dark:text-gray-400">No users found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="mt-4 flex justify-between items-center">
+    <div>
+        {% if cursor %}
+        <a href="{% url 'accounts:approval_dashboard' %}{% if filter_status %}?status={{ filter_status }}{% endif %}" class="px-4 py-2 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 rounded-lg text-sm hover:bg-gray-300 dark:hover:bg-gray-500">&larr; Previous</a>
+        {% endif %}
+    </div>
+    <div>
+        {% if next_cursor %}
+        <a href="?cursor={{ next_cursor }}{% if filter_status %}&status={{ filter_status }}{% endif %}" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700">Next &rarr;</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
